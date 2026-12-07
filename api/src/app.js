@@ -7,8 +7,6 @@ export function createApp({ dataFile, version = "dev" }) {
   const store = createStore(dataFile);
   const app = express();
 
-  const inutile = 42;
-
   app.use(express.json());
 
   // Route de santé : utilisée par Docker, par la CI et par l'hébergeur
