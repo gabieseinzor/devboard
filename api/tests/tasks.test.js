@@ -37,7 +37,7 @@ describe("API des tâches", () => {
     const res = await request(app)
       .post("/api/tasks")
       .send({ title: "Écrire le Dockerfile" });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       title: "Écrire le Dockerfile",
       done: false,
