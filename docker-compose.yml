@@ -1,0 +1,29 @@
+# Stack DevBoard : front (nginx + Vue compilé) + API (Node/Express)
+# Lancement : docker compose up --build
+# Puis ouvrir http://localhost:8080
+
+services:
+  api:
+    build: ./api
+    environment:
+      APP_VERSION: ${APP_VERSION:-dev}
+    volumes:
+      - devboard-data:/app/data   # les tâches survivent à un redémarrage
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  front:
+    build: ./front
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  devboard-data:

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+api/data/
+.env
+cypress/screenshots/
+cypress/videos/
