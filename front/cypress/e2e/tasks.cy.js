@@ -3,7 +3,7 @@
 describe('DevBoard - parcours utilisateur', () => {
   it("affiche l'application et la version de l'API", () => {
     cy.visit('/');
-    cy.contains('h1', 'DevBoard');
+    cy.contains('h1', 'DevBored');
     cy.get('[data-cy="version"]').should('not.have.text', '?');
   });
 
