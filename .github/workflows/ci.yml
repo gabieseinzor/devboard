@@ -72,3 +72,37 @@ jobs:
 
       - name: Build
         run: npm run build
+    
+  e2e:
+    name: Tests de bout en bout (Cypress)
+    needs: [api, front]                   # ne démarre que si les deux jobs sont verts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+ 
+      - name: Lancer la stack complète
+        run: docker compose up -d --build --wait   # attend que les services soient prêts
+ 
+      - name: Lancer Cypress
+        uses: cypress-io/github-action@0ed14f5d30c4ad6e5e8ffb6f57dbb69150137a3f # v7.4.10
+        with:
+          working-directory: front
+          wait-on: http://localhost:8080
+          wait-on-timeout: 60
+ 
+      - name: Afficher les logs des conteneurs
+        if: failure()                     # seulement en cas d'échec, pour comprendre
+        run: docker compose logs
+ 
+      - name: Publier les captures d'écran
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures-cypress
+          path: front/cypress/screenshots/
+          retention-days: 7
+ 
+      - name: Arrêter la stack
+        if: always()
+        run: docker compose down -v
