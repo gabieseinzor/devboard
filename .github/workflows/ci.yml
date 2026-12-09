@@ -31,8 +31,17 @@ jobs:
       - name: Lint
         run: npm run lint
  
-      - name: Tests
-        run: npm test
+      - name: Tests avec couverture
+        run: npm run test:coverage
+
+      - name: Archiver le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: couverture-api
+          path: api/coverage/
+          retention-days: 7
+          
   front:
     name: Front - lint, tests et build
     runs-on: ubuntu-latest
