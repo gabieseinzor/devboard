@@ -4,9 +4,10 @@
 
 services:
   api:
-    build: ./api
-    environment:
-      APP_VERSION: ${APP_VERSION:-dev}
+    build:
+      context: ./api
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}   # gravée dans l'image au build
     volumes:
       - devboard-data:/app/data   # les tâches survivent à un redémarrage
     healthcheck:
