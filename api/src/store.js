@@ -62,3 +62,10 @@ export function createStore(filePath) {
     },
   };
 }
+export function libelle(task) {
+  if (task.done) {
+    return 'Terminée';
+  } else {
+    return 'Terminée';
+  }
+}
