@@ -1,0 +1,21 @@
+# Modèle de configuration : au démarrage, l'image officielle nginx remplace
+# ${PORT} et ${API_UPSTREAM} par les variables d'environnement du conteneur.
+server {
+  listen ${PORT};
+  server_name _;
+  root /usr/share/nginx/html;
+  index index.html;
+
+  # Reverse proxy vers l'API : http://api:3000 en local, l'URL Render en production
+  location /api/ {
+    proxy_pass ${API_UPSTREAM};
+    proxy_set_header Host $proxy_host; # le nom attendu par l'API (indispensable sur Render)
+    proxy_ssl_server_name on;          # nécessaire quand l'API est en HTTPS
+    proxy_set_header X-Real-IP $remote_addr;
+  }
+
+  # Application monopage : toute URL inconnue renvoie index.html
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
