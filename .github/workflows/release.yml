@@ -1,9 +1,11 @@
-name: Release
+name: Livraison
  
 # Se déclenche quand on pousse un tag de version : v1.0.0, v1.2.3...
 on:
   push:
-    tags: ['v*.*.*']
+    branches: [main]          # chaque fusion sur main : image + déploiement en staging
+    tags: ['v*.*.*']          # chaque tag de version : image + déploiement en production
+
  
 # Droits du jeton GITHUB_TOKEN : lecture seule par défaut
 permissions:
@@ -36,6 +38,8 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+            type=raw,value=main,enable={{is_default_branch}},priority=50
  
       - name: Préparer Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -72,3 +76,32 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: APP_VERSION=${{ steps.meta.outputs.version }}
+          
+  staging:
+    name: Déployer en staging
+    needs: image
+    if: github.ref == 'refs/heads/main'
+    runs-on: self-hosted             # le runner installé sur la VM Debian
+    environment: staging
+    concurrency: staging             # jamais deux déploiements en même temps
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+ 
+      - name: Déployer la nouvelle image
+        run: |
+          export REPO="${GITHUB_REPOSITORY,,}"
+          export IMAGE_TAG="sha-${GITHUB_SHA::7}"
+          docker compose -f docker-compose.staging.yml pull
+          docker compose -f docker-compose.staging.yml up -d --wait
+ 
+      - name: Vérifier que la bonne version répond
+        run: |
+          curl -fsS http://localhost:8080/api/health
+          curl -fsS http://localhost:8080/api/health | grep -q "sha-${GITHUB_SHA::7}"
+ 
+      - name: Faire le ménage dans les vieilles images
+        if: always()
+        run: docker image prune -f
+
+

@@ -1,0 +1,27 @@
+# Staging : la stack lancée à partir des images publiées sur GHCR (aucun build ici)
+# Utilisé par le job "Déployer en staging", sur le runner auto-hébergé de la VM
+name: devboard-staging
+ 
+services:
+  api:
+    image: ghcr.io/${REPO}-api:${IMAGE_TAG}
+    volumes:
+      - devboard-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+ 
+  front:
+    image: ghcr.io/${REPO}-front:${IMAGE_TAG}
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+ 
+volumes:
+  devboard-data:
